@@ -465,27 +465,29 @@ addEventListener('keydown', (e) => {
       <ThemeToggle />
     </header>
     <div class="md:flex md:min-h-0 md:flex-1">
-      <main class="relative h-[39svh] min-h-72 md:h-full md:min-h-0 md:min-w-0 md:flex-1">
-        <AtlasMap
-          v-if="countries"
-          :countries="countries"
-          :country-counts="countryCounts"
-          :subdivisions="subdivisions"
-          :subdivision-counts="subdivisionCounts"
-          :selected="view.region"
-          :range="range"
-          :records="records"
-          :aquatic="!!selectedSpecies?.aquatic"
-          :step-out="stepOutLabel"
-          @select="onMapSelect"
-        />
-        <p v-else-if="loadError" class="p-6 text-sm text-(--accent)">{{ loadError }}</p>
+      <main class="relative md:h-full md:min-w-0 md:flex-1">
         <PlaceFinder
           :places="places"
           :counts="countryCounts"
           :species="filtered"
           @select="selectRegion"
         />
+        <div class="h-[31svh] min-h-56 md:h-full md:min-h-0">
+          <AtlasMap
+            v-if="countries"
+            :countries="countries"
+            :country-counts="countryCounts"
+            :subdivisions="subdivisions"
+            :subdivision-counts="subdivisionCounts"
+            :selected="view.region"
+            :range="range"
+            :records="records"
+            :aquatic="!!selectedSpecies?.aquatic"
+            :step-out="stepOutLabel"
+            @select="onMapSelect"
+          />
+          <p v-else-if="loadError" class="p-6 text-sm text-(--accent)">{{ loadError }}</p>
+        </div>
         <MapLegend
           v-if="countries"
           :range="!!range"
@@ -493,7 +495,7 @@ addEventListener('keydown', (e) => {
           :unrecorded="!!selectedSpecies?.unrecorded?.length"
           :introduced="!!selectedSpecies?.introduced?.length"
           :aquatic="selectedSpecies?.aquatic"
-          class="absolute bottom-9 left-3 max-w-[calc(100%-4rem)] md:left-5"
+          class="max-md:flex max-md:flex-wrap max-md:items-center max-md:justify-center max-md:gap-x-3 max-md:rounded-none max-md:gap-y-1 md:absolute md:bottom-9 md:left-5 md:max-w-[calc(100%-4rem)]"
         />
       </main>
 

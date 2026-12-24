@@ -495,7 +495,10 @@ onMounted(() => {
   const at = (point: { x: number; y: number }) => {
     const width = container.value!.clientWidth
     const half = Math.min(150, width / 2)
-    return { x: Math.min(Math.max(point.x, half), width - half), y: Math.max(point.y, 122) }
+    return {
+      x: Math.min(Math.max(point.x, half), width - half),
+      y: Math.max(point.y, matchMedia('(min-width: 768px)').matches ? 122 : 52),
+    }
   }
 
   // A mouse click acts straight away: hovering has already shown what's there.

@@ -45,9 +45,11 @@ async function move(step: number) {
 }
 </script>
 <template>
-  <div class="absolute left-3 top-3 z-30 w-[min(19rem,calc(100%-5rem))] md:left-5 md:top-5">
+  <div
+    class="relative z-30 bg-(--surface) px-3 pb-2 pt-1 md:absolute md:left-5 md:top-5 md:w-[min(19rem,calc(100%-5rem))] md:bg-transparent md:p-0"
+  >
     <div
-      class="flex items-center gap-2 rounded-xl bg-(--surface) px-3 shadow-md ring-1 ring-(--line) focus-within:ring-2 focus-within:ring-(--accent)"
+      class="flex items-center gap-2 rounded-xl bg-(--surface) px-3 md:shadow-md ring-1 ring-(--line) focus-within:ring-2 focus-within:ring-(--accent)"
     >
       <AppIcon name="pin" class="text-(--accent)" />
       <input
@@ -83,7 +85,7 @@ async function move(step: number) {
     </div>
     <div
       v-show="open"
-      class="mt-2 overflow-hidden rounded-xl bg-(--surface) shadow-lg ring-1 ring-(--line)"
+      class="absolute inset-x-3 mt-2 md:inset-x-0 overflow-hidden rounded-xl bg-(--surface) shadow-lg ring-1 ring-(--line)"
       @mousedown.prevent
     >
       <p class="px-3 py-2 text-xs font-semibold text-(--muted)" role="status">

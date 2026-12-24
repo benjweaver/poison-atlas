@@ -70,11 +70,12 @@ const nativeHelp = computed(() => {
     <template v-else>
       <InfoTip
         text="How many of the atlas's poisonous species grow or live in each country, native or introduced. Tap a country to see them, and its states where they're listed."
-        class="mb-1 font-medium text-(--ink)"
+        class="md:mb-1 font-medium text-(--ink)"
       >
-        Species listed <span class="ml-1 text-(--muted)" aria-hidden="true">ⓘ</span>
+        Species<span class="max-md:hidden">&nbsp;listed</span>
+        <span class="ml-1 text-(--muted)" aria-hidden="true">ⓘ</span>
       </InfoTip>
-      <div class="flex flex-wrap gap-x-2 gap-y-1">
+      <div class="flex flex-wrap gap-x-2 gap-y-1 max-[380px]:gap-x-1">
         <span class="flex items-center gap-1">
           <span
             class="h-3 w-3 rounded-sm ring-1 ring-(--line) ring-inset"
