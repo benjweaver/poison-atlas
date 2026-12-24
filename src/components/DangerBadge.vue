@@ -24,7 +24,7 @@ const help = computed(
     class="inline-flex"
   >
     <span
-      class="inline-flex items-center gap-1.5 text-xs font-medium"
+      class="inline-flex flex-wrap items-center gap-1.5 text-xs font-medium"
       :style="{ color: `var(--danger-${level}-ink)` }"
       :title="explain ? undefined : `Danger ${level} of 5`"
     >

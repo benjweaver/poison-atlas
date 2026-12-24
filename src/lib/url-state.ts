@@ -9,9 +9,12 @@
 //   ?d=4                  only danger 4 and up
 import { reactive, watch } from 'vue'
 
-import { GROUPS, type Danger, type Group } from '@/data/taxonomy'
+import { ROUTES, ANIMALS, GROUPS, type Danger, type Group } from '@/data/taxonomy'
 
+const facets = [...ROUTES, ...ANIMALS] as const
+export type Facet = (typeof facets)[number] | ''
 export interface ViewState {
+  facet: Facet
   region: string | null
   species: string | null
   groups: Group[]
@@ -27,7 +30,15 @@ function read(): ViewState {
     .filter((g): g is Group => (GROUPS as readonly string[]).includes(g))
   const d = Number(p.get('d'))
   const minDanger = (d >= 1 && d <= 5 ? Math.floor(d) : 1) as Danger
-  return { region: p.get('r'), species: p.get('s'), groups, query: p.get('q') ?? '', minDanger }
+  const facet = facets.find((value) => value === p.get('f')) ?? ''
+  return {
+    facet,
+    region: p.get('r'),
+    species: p.get('s'),
+    groups,
+    query: p.get('q') ?? '',
+    minDanger,
+  }
 }
 
 function toSearch(state: ViewState): string {
@@ -36,6 +47,7 @@ function toSearch(state: ViewState): string {
   if (state.species) p.set('s', state.species)
   if (state.groups.length) p.set('g', state.groups.join(','))
   if (state.query) p.set('q', state.query)
+  if (state.facet) p.set('f', state.facet)
   if (state.minDanger > 1) p.set('d', String(state.minDanger))
   const s = p.toString()
   return s ? `?${s}` : location.pathname
@@ -55,7 +67,7 @@ export function useUrlState(): ViewState {
     },
   )
   watch(
-    () => [state.groups.join(','), state.query, state.minDanger] as const,
+    () => [state.groups.join(','), state.query, state.facet, state.minDanger] as const,
     () => {
       if (!fromHistory) history.replaceState(null, '', toSearch(state))
     },

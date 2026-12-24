@@ -1,6 +1,17 @@
 <script setup lang="ts">
-import { GROUP_LABELS, type Danger, type Group } from '@/data/taxonomy'
+import AppIcon from './AppIcon.vue'
+import type { Facet } from '@/lib/url-state'
+import {
+  ROUTES,
+  ROUTE_LABELS,
+  ANIMALS,
+  ANIMAL_LABELS,
+  GROUP_LABELS,
+  type Danger,
+  type Group,
+} from '@/data/taxonomy'
 
+const facet = defineModel<Facet>('facet', { required: true })
 const props = defineProps<{ available: Group[] }>()
 const groups = defineModel<Group[]>('groups', { required: true })
 const query = defineModel<string>('query', { required: true })
@@ -25,21 +36,39 @@ function toggle(group: Group) {
 
 <template>
   <div class="space-y-2">
-    <!-- 16px text on phones: iOS Safari zooms the page into any smaller field.
-         On very narrow screens the menu drops below search rather than
-         squeezing it. -->
-    <div class="flex flex-wrap gap-2">
+    <label
+      class="flex items-center gap-2 rounded-lg bg-(--surface-2) px-3 ring-1 ring-(--line) focus-within:ring-2 focus-within:ring-(--accent)"
+    >
+      <AppIcon name="search" class="text-(--muted)" />
       <input
         v-model.trim="query"
         type="search"
-        placeholder="Search species…"
+        placeholder="Search names, toxins, or lookalikes…"
         aria-label="Search species"
-        class="min-w-32 flex-[3_1_8rem] rounded-lg bg-(--surface-2) px-3 py-2 text-base md:text-sm ring-1 ring-(--line) outline-none placeholder:text-(--muted) focus:ring-2 focus:ring-(--accent)"
+        class="min-w-0 flex-1 bg-transparent py-2 text-base md:text-sm outline-none placeholder:text-(--muted)"
       />
+    </label>
+    <div class="grid grid-cols-2 gap-2">
+      <select
+        v-model="facet"
+        aria-label="Exposure or animal"
+        class="min-w-0 rounded-lg bg-(--surface) px-2 py-2 text-base md:text-sm ring-1 ring-(--line) outline-none focus:ring-2 focus:ring-(--accent)"
+        :class="facet ? 'text-(--accent)' : 'text-(--muted)'"
+      >
+        <option value="">Exposure or pet</option>
+        <optgroup label="Exposure">
+          <option v-for="r in ROUTES" :key="r" :value="r">{{ ROUTE_LABELS[r] }}</option>
+        </optgroup>
+        <optgroup label="Cited animal risks">
+          <option v-for="animal in ANIMALS" :key="animal" :value="animal">
+            Risk to {{ ANIMAL_LABELS[animal] }}
+          </option>
+        </optgroup>
+      </select>
       <select
         v-model.number="minDanger"
         aria-label="Minimum danger"
-        class="max-w-full flex-[1_1_auto] rounded-lg bg-(--surface-2) px-2 py-2 text-base md:text-sm ring-1 ring-(--line) outline-none focus:ring-2 focus:ring-(--accent)"
+        class="min-w-0 rounded-lg bg-(--surface) px-2 py-2 text-base md:text-sm ring-1 ring-(--line) outline-none focus:ring-2 focus:ring-(--accent)"
         :class="minDanger > 1 ? 'text-(--accent)' : 'text-(--muted)'"
       >
         <option v-for="o in DANGER_OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>

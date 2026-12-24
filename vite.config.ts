@@ -1,5 +1,5 @@
 /// <reference types="vitest/config" />
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 
 import tailwindcss from '@tailwindcss/vite'
@@ -9,16 +9,24 @@ import { VitePWA } from 'vite-plugin-pwa'
 
 import { speciesPlugin } from './scripts/vite-plugin-species.ts'
 
-// Countries and territories on the world map, for the headline. Venom Atlas
-// and Poison Atlas share the map, so they show the same number.
-const mapCountries = (
-  JSON.parse(readFileSync(new URL('./public/geo/countries.json', import.meta.url), 'utf8')) as {
-    features: unknown[]
+// Search every state offline without downloading its boundary geometry.
+const geo = new URL('./public/geo/', import.meta.url)
+function names(file: string) {
+  const data = JSON.parse(readFileSync(new URL(file, geo), 'utf8')) as {
+    features: { properties: { code: string; name: string | null } }[]
   }
-).features.length
+  return data.features.map(({ properties: { code, name } }) => [code, name ?? code])
+}
+const countries = names('countries.json')
+const places = countries.concat(
+  readdirSync(new URL('admin1/', geo))
+    .filter((file) => file.endsWith('.json'))
+    .sort()
+    .flatMap((file) => names('admin1/' + file)),
+)
 
 export default defineConfig({
-  define: { __MAP_COUNTRIES__: mapCountries },
+  define: { __MAP_COUNTRIES__: countries.length, __PLACES__: JSON.stringify(places) },
   plugins: [
     vue(),
     tailwindcss(),

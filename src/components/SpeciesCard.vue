@@ -1,40 +1,59 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import type { Species } from '@/data/schema'
 import { GROUP_LABELS } from '@/data/taxonomy'
 import { harmfulIf } from '@/lib/routes'
 
 import DangerBadge from './DangerBadge.vue'
 
-defineProps<{ species: Species; countryWide?: boolean; introduced?: boolean }>()
+const failed = ref(false)
+defineProps<{ gallery: boolean; species: Species; countryWide?: boolean; introduced?: boolean }>()
 defineEmits<{ open: [] }>()
 </script>
 
 <template>
   <button
     type="button"
-    class="flex w-full gap-3 rounded-lg p-2 text-left transition-colors hover:bg-(--surface-2) focus-visible:bg-(--surface-2) focus-visible:outline-none"
+    class="group flex h-full w-full rounded-xl text-left transition-colors hover:bg-(--surface-2) focus-visible:outline-(--accent)"
+    :class="gallery ? 'flex-col overflow-hidden ring-1 ring-(--line)' : 'gap-3 p-2'"
     @click="$emit('open')"
   >
-    <img
-      v-if="species.image"
-      :src="species.image.src"
-      :alt="species.name"
-      loading="lazy"
-      class="h-20 w-20 shrink-0 rounded-md bg-(--surface-2) object-cover"
-    />
-    <div v-else class="h-20 w-20 shrink-0 rounded-md bg-(--surface-2)" />
-    <div class="min-w-0 flex-1">
-      <div class="flex items-baseline justify-between gap-2">
-        <h3 class="line-clamp-2 font-semibold">{{ species.name }}</h3>
-        <span
-          class="shrink-0 text-[11px] tracking-wide text-(--muted) uppercase max-[340px]:hidden"
-        >
-          {{ GROUP_LABELS[species.group] }}
-        </span>
-      </div>
+    <div
+      class="grid shrink-0 place-items-center overflow-hidden bg-(--surface-2)"
+      :class="gallery ? 'aspect-[3/2] w-full' : 'size-20 rounded-lg'"
+    >
+      <img
+        v-if="species.image && !failed"
+        :src="species.image.src"
+        alt=""
+        loading="lazy"
+        class="size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
+        @error="failed = true"
+      />
+      <span
+        v-else
+        class="text-center font-serif text-xl italic text-(--muted)"
+        aria-hidden="true"
+        >{{
+          species.scientificName
+            .split(' ')
+            .map((word) => word[0])
+            .join(' · ')
+        }}</span
+      >
+    </div>
+    <div class="flex min-w-0 flex-1 flex-col" :class="gallery ? 'w-full p-2.5' : 'pr-10'">
+      <span class="mb-1 text-[10px] font-bold tracking-widest text-(--accent) uppercase">{{
+        GROUP_LABELS[species.group]
+      }}</span>
+      <h3
+        class="mb-1 font-serif text-lg font-bold leading-tight tracking-tight [overflow-wrap:anywhere]"
+      >
+        {{ species.name }}
+      </h3>
       <p class="truncate text-xs text-(--muted) italic">{{ species.scientificName }}</p>
-      <DangerBadge :level="species.danger" class="mt-1" />
-      <p class="mt-1 line-clamp-2 text-sm text-(--muted)">{{ species.summary }}</p>
+      <DangerBadge :level="species.danger" class="mt-2" />
+      <p v-if="!gallery" class="mt-1 line-clamp-2 text-sm text-(--muted)">{{ species.summary }}</p>
       <p class="mt-1 text-[11px] text-(--muted)">
         {{ harmfulIf(species.exposure.routes)
         }}<span v-if="species.aquatic" class="font-medium text-(--map-records)">

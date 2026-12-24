@@ -144,6 +144,7 @@ function applyPalette() {
   if (!map || !ready) return
   const c = palette()
   const dimmed = !!props.range
+  map.setPaintProperty('grid', 'line-color', c.selected)
   map.setPaintProperty('background', 'background-color', c.ocean)
   map.setPaintProperty('countries-fill', 'fill-color', heatPaint(c, dimmed))
   map.setPaintProperty('subdivisions-fill', 'fill-color', heatPaint(c, dimmed))
@@ -193,7 +194,11 @@ function applyPalette() {
 
 function flyTo(box: BBox | null) {
   if (!ready) return
-  map?.fitBounds(box ?? WORLD, { padding: 32, maxZoom: 6, duration: 700 })
+  map?.fitBounds(box ?? WORLD, {
+    padding: 32,
+    maxZoom: 6,
+    duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700,
+  })
 }
 
 function frameSelection() {
@@ -210,6 +215,28 @@ function updateSelectedOutline() {
   map?.setFilter('selected-line', ['==', ['get', 'code'], props.selected ?? ''])
 }
 
+// Graticule below land, in geographic coordinates so it follows the map.
+const grid: Regions = { type: 'FeatureCollection', features: [] }
+for (let n = -180; n < 180; n += 30) {
+  const lines = [
+    [
+      [n, -85],
+      [n, 85],
+    ],
+  ]
+  if (Math.abs(n) <= 60)
+    lines.push([
+      [-180, n],
+      [0, n],
+      [180, n],
+    ])
+  for (const coordinates of lines)
+    grid.features.push({
+      type: 'Feature',
+      properties: { code: '', name: '' },
+      geometry: { type: 'LineString', coordinates },
+    })
+}
 onMounted(() => {
   const c = palette()
   map = new MapLibre({
@@ -222,6 +249,7 @@ onMounted(() => {
     style: {
       version: 8,
       sources: {
+        grid: { type: 'geojson', data: grid },
         countries: {
           type: 'geojson',
           data: withCounts(props.countries, props.countryCounts),
@@ -235,6 +263,12 @@ onMounted(() => {
       },
       layers: [
         { id: 'background', type: 'background', paint: { 'background-color': c.ocean } },
+        {
+          id: 'grid',
+          type: 'line',
+          source: 'grid',
+          paint: { 'line-color': c.selected, 'line-opacity': 0.09, 'line-width': 0.8 },
+        },
         {
           id: 'countries-fill',
           type: 'fill',
@@ -461,7 +495,7 @@ onMounted(() => {
   const at = (point: { x: number; y: number }) => {
     const width = container.value!.clientWidth
     const half = Math.min(150, width / 2)
-    return { x: Math.min(Math.max(point.x, half), width - half), y: Math.max(point.y, 56) }
+    return { x: Math.min(Math.max(point.x, half), width - half), y: Math.max(point.y, 122) }
   }
 
   // A mouse click acts straight away: hovering has already shown what's there.
@@ -590,8 +624,17 @@ watch(
 </script>
 
 <template>
-  <div class="relative h-full w-full">
+  <div class="relative h-full w-full overflow-hidden">
     <div ref="container" class="h-full w-full" />
+    <button
+      type="button"
+      aria-label="Fit map to selection"
+      title="Fit map to selection"
+      class="absolute top-[80px] right-2.5 grid h-[30px] w-[30px] place-items-center rounded bg-(--surface) shadow-sm ring-1 ring-(--line) hover:bg-(--surface-2)"
+      @click="frameSelection"
+    >
+      <AppIcon name="fit" />
+    </button>
     <div
       v-if="tooltip"
       class="pointer-events-none absolute z-10 rounded-md bg-(--surface) px-2 py-1 text-xs whitespace-nowrap text-(--ink) shadow-md ring-1 ring-(--line)"
